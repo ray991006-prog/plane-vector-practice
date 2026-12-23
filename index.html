@@ -1,0 +1,2367 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高職數C｜平面向量 練習與計算白板</title>
+  <meta name="description" content="技術型高中數學C一上第三章平面向量互動練習網頁：分單元一鍵出 10 題、內建每題獨立手寫計算白板，送出後立即批改並顯示完整詳解。" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: var(--background, #f6f7f9);
+      --surface: var(--card, #ffffff);
+      --surface-alt: var(--sidebar, #f1f3f6);
+      --ink: var(--foreground, #17191c);
+      --muted: var(--muted-foreground, #5d6470);
+      --line: var(--border, #e2e5ea);
+      --line-soft: var(--card-border, #e7eaef);
+      --brand: var(--primary, #2563eb);
+      --brand-ink: var(--primary-foreground, #ffffff);
+      --brand-soft: color-mix(in srgb, var(--brand) 11%, transparent);
+      --ok: var(--success, #16a34a);
+      --ok-soft: color-mix(in srgb, var(--ok) 12%, transparent);
+      --bad: var(--error, #dc2626);
+      --bad-soft: color-mix(in srgb, var(--bad) 11%, transparent);
+      --warn: var(--warning, #d97706);
+      --warn-soft: color-mix(in srgb, var(--warn) 12%, transparent);
+      --board-bg: #fffdf8;
+      --board-grid: rgba(37, 99, 235, 0.12);
+      --board-axis: rgba(23, 25, 28, 0.42);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(.light) {
+        --bg: var(--background, #111317);
+        --surface: var(--card, #181b21);
+        --surface-alt: var(--sidebar, #1f232b);
+        --ink: var(--foreground, #edf0f5);
+        --muted: var(--muted-foreground, #9aa3b2);
+        --line: var(--border, #2b313c);
+        --line-soft: var(--card-border, #262b35);
+        --board-bg: #15181e;
+        --board-grid: rgba(148, 163, 184, 0.14);
+        --board-axis: rgba(226, 232, 240, 0.45);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+        --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.38);
+      }
+    }
+
+    :root.dark {
+      --board-bg: #15181e;
+      --board-grid: rgba(148, 163, 184, 0.14);
+      --board-axis: rgba(226, 232, 240, 0.45);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.38);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .unit-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      background: var(--surface-alt);
+      border: 1px solid var(--line-soft);
+      border-radius: 10px;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .unit-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .unit-tab:hover {
+      color: var(--ink);
+    }
+
+    .unit-tab.active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary {
+      border: 0;
+      background: var(--brand);
+      color: var(--brand-ink);
+      padding: 8px 15px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s ease, filter 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-alt);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Mobile View Switcher */
+    .mobile-switch {
+      display: none;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 10px 16px 0;
+      gap: 8px;
+    }
+
+    .mobile-switch button {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .mobile-switch button.active {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    /* Workspace Grid */
+    .workspace {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 16px 18px 28px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(380px, 0.96fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    /* Quiz Panel */
+    .quiz-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .status-strip {
+      background: var(--surface);
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius);
+      padding: 12px 15px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .status-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .score-num {
+      font-size: 20px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--brand);
+    }
+
+    .score-num.great { color: var(--ok); }
+    .score-num.low { color: var(--bad); }
+
+    .progress-track {
+      width: 110px;
+      height: 7px;
+      background: var(--surface-alt);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--brand);
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--line);
+      background: var(--surface-alt);
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .pill-btn.active {
+      background: var(--ink);
+      color: var(--surface);
+      border-color: var(--ink);
+    }
+
+    /* Empty state */
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+      padding: 52px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .empty-state h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .empty-state p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 440px;
+      font-size: 13.5px;
+    }
+
+    /* Question Card */
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .q-card.focused {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 2px var(--brand-soft);
+    }
+
+    .q-card.correct {
+      border-color: color-mix(in srgb, var(--ok) 45%, var(--line));
+    }
+
+    .q-card.wrong {
+      border-color: color-mix(in srgb, var(--bad) 45%, var(--line));
+    }
+
+    .q-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .q-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .q-num {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .q-tag {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .q-result-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .q-result-badge.ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .q-result-badge.bad {
+      background: var(--bad-soft);
+      color: var(--bad);
+    }
+
+    .btn-sketch {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      padding: 3px 9px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-sketch:hover,
+    .q-card.focused .btn-sketch {
+      color: var(--brand);
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .q-prompt {
+      font-size: 15px;
+      line-height: 1.75;
+      margin: 0 0 13px;
+      color: var(--ink);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .opt-btn {
+      border: 1px solid var(--line);
+      background: var(--surface-alt);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14px;
+      transition: background 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .opt-btn.selected {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      font-weight: 600;
+    }
+
+    .opt-btn.is-correct {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .opt-btn.is-wrong {
+      border-color: var(--bad);
+      background: var(--bad-soft);
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .opt-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-key {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .opt-btn.selected .opt-key {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: var(--brand-ink);
+    }
+
+    .opt-btn.is-correct .opt-key {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #ffffff;
+    }
+
+    .opt-btn.is-wrong .opt-key {
+      background: var(--bad);
+      border-color: var(--bad);
+      color: #ffffff;
+    }
+
+    /* Detailed Solution Box */
+    .solution-box {
+      margin-top: 13px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      border-left: 3px solid var(--brand);
+      font-size: 13.5px;
+      line-height: 1.8;
+    }
+
+    .solution-head {
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .solution-steps {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .solution-steps li {
+      margin-bottom: 3px;
+    }
+
+    .solution-tip {
+      margin-top: 7px;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding-top: 6px;
+      border-top: 1px dashed var(--line);
+    }
+
+    /* Submit Footer */
+    .submit-bar {
+      position: sticky;
+      bottom: 12px;
+      z-index: 15;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 11px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .submit-info {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .submit-info strong {
+      color: var(--ink);
+    }
+
+    /* Whiteboard Panel */
+    .board-panel {
+      position: sticky;
+      top: 74px;
+      background: var(--surface);
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .board-header {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .board-title {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .board-sheet-tabs {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      overflow-x: auto;
+      max-width: 100%;
+      padding: 0 12px 8px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .sheet-tab {
+      border: 1px solid var(--line-soft);
+      background: var(--surface-alt);
+      color: var(--muted);
+      min-width: 30px;
+      height: 26px;
+      padding: 0 7px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      position: relative;
+      transition: all 0.12s ease;
+    }
+
+    .sheet-tab.has-ink::after {
+      content: "";
+      position: absolute;
+      right: 3px;
+      top: 3px;
+      width: 5px;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--brand);
+    }
+
+    .sheet-tab.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: var(--brand-ink);
+    }
+
+    .sheet-tab.active.has-ink::after {
+      background: var(--brand-ink);
+    }
+
+    .board-tools {
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 99px;
+      border: 2px solid transparent;
+      padding: 2px;
+      background: transparent;
+      display: grid;
+      place-items: center;
+    }
+
+    .swatch span {
+      width: 100%;
+      height: 100%;
+      border-radius: 99px;
+      display: block;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+    }
+
+    .swatch.active {
+      border-color: var(--brand);
+    }
+
+    .tool-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tool-btn:hover:not(:disabled) {
+      border-color: var(--brand);
+    }
+
+    .tool-btn.active {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    .tool-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .size-btn {
+      width: 26px;
+      height: 26px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+    }
+
+    .size-btn.active {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .size-btn span {
+      border-radius: 99px;
+      background: var(--ink);
+      display: block;
+    }
+
+    .board-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 460px;
+      background: var(--board-bg);
+      touch-action: none;
+    }
+
+    .board-canvas-wrap canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #ink-canvas {
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .board-prompt-peek {
+      padding: 8px 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--line-soft);
+      background: var(--surface);
+      line-height: 1.5;
+      min-height: 36px;
+    }
+
+    .board-prompt-peek strong {
+      color: var(--ink);
+    }
+
+    .board-foot {
+      padding: 7px 12px;
+      border-top: 1px solid var(--line-soft);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Native CSS Math Styling */
+    .math-vec {
+      position: relative;
+      display: inline-block;
+      padding-top: 0.14em;
+      font-style: italic;
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      line-height: 1.1;
+    }
+
+    .math-vec::before {
+      content: "→";
+      position: absolute;
+      top: -0.58em;
+      left: 50%;
+      transform: translateX(-50%) scaleX(0.9);
+      font-size: 0.68em;
+      font-style: normal;
+      font-weight: 600;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .math-vec.wide::before {
+      transform: translateX(-50%) scaleX(1.35);
+    }
+
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      font-size: 0.9em;
+      margin: 0 2px;
+      line-height: 1.15;
+    }
+
+    .math-frac .num {
+      border-bottom: 1.2px solid currentColor;
+      padding: 0 4px 1px;
+    }
+
+    .math-frac .den {
+      padding: 1px 4px 0;
+    }
+
+    .math-sqrt {
+      display: inline-flex;
+      align-items: baseline;
+      white-space: nowrap;
+    }
+
+    .math-sqrt .rad {
+      font-size: 1.05em;
+      margin-right: 1px;
+    }
+
+    .math-sqrt .radicand {
+      border-top: 1.25px solid currentColor;
+      padding: 0 2px;
+      line-height: 1.15;
+    }
+
+    .math-det {
+      display: inline-grid;
+      grid-template-columns: auto auto;
+      gap: 2px 12px;
+      padding: 2px 7px;
+      border-left: 1.5px solid currentColor;
+      border-right: 1.5px solid currentColor;
+      vertical-align: middle;
+      margin: 0 3px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+      font-size: 0.95em;
+    }
+
+    .math-mi {
+      font-style: italic;
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .mobile-switch {
+        display: flex;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 12px 14px 26px;
+      }
+
+      .board-panel {
+        position: static;
+      }
+
+      .board-canvas-wrap {
+        height: 410px;
+      }
+
+      .workspace[data-mobile-view="quiz"] .board-panel {
+        display: none;
+      }
+
+      .workspace[data-mobile-view="board"] .quiz-panel {
+        display: none;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+      .topbar-inner {
+        padding: 10px 14px;
+      }
+      .board-canvas-wrap {
+        height: 360px;
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>高職數 C｜平面向量 練習白板</h1>
+        <span class="brand-sub">第三章 平面向量（108 課綱）· 每題附獨立計算白板與詳解</span>
+      </div>
+      <div class="controls-row">
+        <nav class="unit-tabs" id="unit-tabs" aria-label="選擇單元">
+          <button type="button" class="unit-tab active" data-unit="3-1">3-1 基本運算</button>
+          <button type="button" class="unit-tab" data-unit="3-2">3-2 向量內積</button>
+          <button type="button" class="unit-tab" data-unit="3-3">3-3 內積應用</button>
+          <button type="button" class="unit-tab" data-unit="mix">綜合測驗</button>
+        </nav>
+        <button type="button" class="btn-primary" id="btn-generate">
+          <span>✦</span>出題（10 題）
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-switch" role="tablist" aria-label="切換題目與白板">
+    <button type="button" id="m-tab-quiz" class="active">題目區</button>
+    <button type="button" id="m-tab-board">計算白板</button>
+  </div>
+
+  <main class="workspace" id="workspace" data-mobile-view="quiz">
+    <!-- Left: Quiz Area -->
+    <section class="quiz-panel" aria-label="練習題目區">
+      <div class="status-strip hidden" id="status-strip">
+        <div class="status-meta" id="status-meta"></div>
+        <div class="filter-pills hidden" id="filter-pills">
+          <button type="button" class="pill-btn active" data-filter="all">全部題目</button>
+          <button type="button" class="pill-btn" data-filter="wrong">只看錯題</button>
+        </div>
+      </div>
+
+      <div class="empty-state" id="empty-state">
+        <h2>準備好練習「平面向量」了嗎？</h2>
+        <p>請先在上方選擇單元（<strong>3-1 基本運算</strong>、<strong>3-2 向量內積</strong>、<strong>3-3 內積應用</strong>或<strong>綜合測驗</strong>），接著按下「<strong>出題（10 題）</strong>」，系統就會立刻產生 10 題全新題目與計算白板，送出後自動批改並附上完整詳解。</p>
+        <button type="button" class="btn-primary" id="btn-generate-empty">立即出 10 題</button>
+      </div>
+
+      <div id="questions-list" class="quiz-panel" style="gap:12px;"></div>
+
+      <div class="submit-bar hidden" id="submit-bar">
+        <div class="submit-info" id="submit-info">已作答 <strong>0 / 10</strong> 題</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-secondary" id="btn-new-set">換新 10 題</button>
+          <button type="button" class="btn-primary" id="btn-submit">送出並看詳解</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Whiteboard Area -->
+    <aside class="board-panel" aria-label="手寫計算白板">
+      <div class="board-header">
+        <div class="board-title">
+          <span>✎ 計算白板</span>
+          <span id="board-sheet-label" style="color:var(--muted); font-weight:500;">自由草稿</span>
+        </div>
+        <div class="tool-group">
+          <button type="button" class="tool-btn" data-grid="blank" id="grid-blank">空白</button>
+          <button type="button" class="tool-btn active" data-grid="grid" id="grid-grid">方格</button>
+          <button type="button" class="tool-btn" data-grid="axes" id="grid-axes">坐標軸</button>
+        </div>
+      </div>
+
+      <div class="board-sheet-tabs hidden" id="board-sheet-tabs" aria-label="切換各題計算紙"></div>
+
+      <div class="board-prompt-peek hidden" id="board-prompt-peek"></div>
+
+      <div class="board-tools">
+        <div class="tool-group" aria-label="筆色與橡皮擦">
+          <button type="button" class="swatch active" data-color="ink" title="黑色／白色鋼筆"><span id="swatch-ink" style="background:#1e293b;"></span></button>
+          <button type="button" class="swatch" data-color="#2563eb" title="藍色"><span style="background:#2563eb;"></span></button>
+          <button type="button" class="swatch" data-color="#dc2626" title="紅色"><span style="background:#dc2626;"></span></button>
+          <button type="button" class="swatch" data-color="#16a34a" title="綠色"><span style="background:#16a34a;"></span></button>
+          <button type="button" class="tool-btn" id="btn-highlighter" title="螢光筆">螢光</button>
+          <button type="button" class="tool-btn" id="btn-eraser" title="橡皮擦">橡皮擦</button>
+        </div>
+
+        <div class="tool-group" aria-label="筆粗與操作">
+          <button type="button" class="size-btn" data-size="2" title="細筆"><span style="width:4px;height:4px;"></span></button>
+          <button type="button" class="size-btn active" data-size="3.5" title="中筆"><span style="width:7px;height:7px;"></span></button>
+          <button type="button" class="size-btn" data-size="7" title="粗筆"><span style="width:11px;height:11px;"></span></button>
+          <button type="button" class="tool-btn" id="btn-undo" disabled title="復原">復原</button>
+          <button type="button" class="tool-btn" id="btn-redo" disabled title="重做">重做</button>
+          <button type="button" class="tool-btn" id="btn-clear" title="清空目前計算紙">清空</button>
+        </div>
+      </div>
+
+      <div class="board-canvas-wrap" id="board-wrap">
+        <canvas id="bg-canvas"></canvas>
+        <canvas id="ink-canvas"></canvas>
+      </div>
+
+      <div class="board-foot">
+        <span>支援滑鼠、觸控與手寫筆 · 每題計算紙各自保留</span>
+        <span id="stroke-count" style="font-variant-numeric:tabular-nums;">0 筆</span>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    // =========================================================================
+    // Math Formatting Helpers (Zero external CDN needed)
+    // =========================================================================
+    const vec = (name, wide = false) =>
+      `<span class="math-vec${wide ? ' wide' : ''}">${name}</span>`;
+    const frac = (n, d) =>
+      `<span class="math-frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+    const sqrt = (inner) =>
+      `<span class="math-sqrt"><span class="rad">√</span><span class="radicand">${inner}</span></span>`;
+    const det = (a, b, c, d) =>
+      `<span class="math-det"><span>${a}</span><span>${b}</span><span>${c}</span><span>${d}</span></span>`;
+    const mi = (s) => `<span class="math-mi">${s}</span>`;
+
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const gcd = (a, b) => {
+      a = Math.abs(a); b = Math.abs(b);
+      while (b) { [a, b] = [b, a % b]; }
+      return a || 1;
+    };
+    const simplifySqrt = (n) => {
+      if (n === 0) return '0';
+      let out = 1, rem = n;
+      for (let d = 2; d * d <= rem; d++) {
+        while (rem % (d * d) === 0) {
+          out *= d;
+          rem /= d * d;
+        }
+      }
+      if (rem === 1) return `${out}`;
+      return out === 1 ? sqrt(rem) : `${out}${sqrt(rem)}`;
+    };
+    const fmtFrac = (num, den) => {
+      if (den < 0) { num = -num; den = -den; }
+      if (num === 0) return '0';
+      const g = gcd(num, den);
+      num /= g; den /= g;
+      if (den === 1) return `${num}`;
+      return num < 0 ? `−${frac(-num, den)}` : frac(num, den);
+    };
+    const fmtNum = (n) => (n < 0 ? `−${-n}` : `${n}`);
+    const fmtSignedTerm = (n, showPlus = true) => {
+      if (n < 0) return `− ${-n}`;
+      return showPlus ? `+ ${n}` : `${n}`;
+    };
+    const paren = (n) => (n < 0 ? `(${n})` : `${n}`);
+    const fmtVecPair = (x, y) => `(${x}, ${y})`;
+    const shuffle = (arr) => {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+
+    function buildQuestion({ unit, tag, prompt, answerHtml, distractors, steps, tip }) {
+      const seen = new Set([answerHtml]);
+      const finalOpts = [answerHtml];
+      for (const d of distractors) {
+        if (!seen.has(d) && finalOpts.length < 4) {
+          seen.add(d);
+          finalOpts.push(d);
+        }
+      }
+      // Safe fallback if distractors accidentally collided
+      let fallback = 1;
+      while (finalOpts.length < 4) {
+        const alt = `${fallback++}`;
+        if (!seen.has(alt)) {
+          seen.add(alt);
+          finalOpts.push(alt);
+        }
+      }
+      const options = shuffle(finalOpts);
+      const correctIndex = options.indexOf(answerHtml);
+      return { unit, tag, prompt, options, correctIndex, answerHtml, steps, tip };
+    }
+
+    // =========================================================================
+    // Procedural Question Generators (高職數C 一上 第三章 平面向量)
+    // =========================================================================
+    const PYTH_TRIPLES = [
+      [3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10],
+      [5, 12, 13], [12, 5, 13], [8, 15, 17], [9, 12, 15]
+    ];
+
+    const GEN_3_1 = [
+      // 1. AB vector coordinates
+      () => {
+        const ax = randInt(-5, 5), ay = randInt(-5, 5);
+        let bx = randInt(-5, 5), by = randInt(-5, 5);
+        while (bx === ax && by === ay) { bx = randInt(-5, 5); }
+        const dx = bx - ax, dy = by - ay;
+        return buildQuestion({
+          unit: '3-1',
+          tag: '3-1 · 向量坐標',
+          prompt: `已知平面上兩點 ${mi('A')}(${ax}, ${ay})、${mi('B')}(${bx}, ${by})，試求向量 ${vec('AB', true)} 的坐標表示為何？`,
+          answerHtml: fmtVecPair(dx, dy),
+          distractors: [
+            fmtVecPair(-dx, -dy),
+            fmtVecPair(ax + bx, ay + by),
+            fmtVecPair(dx, -dy),
+            fmtVecPair(bx - ax + 1, by - ay),
+            fmtVecPair(ay - by, bx - ax),
+          ],
+          steps: [
+            `利用向量坐標公式「終點減起點」：${vec('AB', true)} = (${mi('x')}<sub>2</sub> − ${mi('x')}<sub>1</sub>, ${mi('y')}<sub>2</sub> − ${mi('y')}<sub>1</sub>)`,
+            `代入坐標：${vec('AB', true)} = (${bx} − ${paren(ax)}, ${by} − ${paren(ay)}) = <strong>${fmtVecPair(dx, dy)}</strong>`,
+          ],
+          tip: '最常錯在寫成「起點減終點」（會剛好差一個負號）或做成兩點相加。'
+        });
+      },
+      // 2. Vector length from two points (clean Pythagorean triple)
+      () => {
+        const [rx, ry, len] = pick(PYTH_TRIPLES);
+        const sx = pick([1, -1]), sy = pick([1, -1]);
+        const dx = sx * rx, dy = sy * ry;
+        const ax = randInt(-4, 4), ay = randInt(-4, 4);
+        const bx = ax + dx, by = ay + dy;
+        return buildQuestion({
+          unit: '3-1',
+          tag: '3-1 · 向量長度',
+          prompt: `已知兩點 ${mi('A')}(${ax}, ${ay})、${mi('B')}(${bx}, ${by})，求向量 ${vec('AB', true)} 的長度 |${vec('AB', true)}| 為何？`,
+          answerHtml: `${len}`,
+          distractors: [
+            `${len * len}`,
+            `${Math.abs(dx) + Math.abs(dy)}`,
+            `${Math.max(1, len - 2)}`,
+            `${len + 2}`,
+            `${len + 1}`,
+          ],
+          steps: [
+            `先求向量坐標：${vec('AB', true)} = (${bx} − ${paren(ax)}, ${by} − ${paren(ay)}) = (${dx}, ${dy})`,
+            `代入長度公式：|${vec('AB', true)}| = ${sqrt(`${paren(dx)}<sup>2</sup> + ${paren(dy)}<sup>2</sup>`)} = ${sqrt(`${dx * dx} + ${dy * dy}`)} = ${sqrt(len * len)} = <strong>${len}</strong>`,
+          ],
+          tip: '記得最後一定要開根號，而且是兩個分量先平方再相加。'
+        });
+      },
+      // 3. Linear combination m*a + n*b
+      () => {
+        const ax = randInt(-4, 4), ay = randInt(-4, 4);
+        const bx = randInt(-4, 4), by = randInt(-4, 4);
+        const m = pick([2, 3, -2]);
+        const n = pick([2, -1, -2, -3]);
+        const rx = m * ax + n * bx, ry = m * ay + n * by;
+        const nStr = n > 0 ? `+ ${n}` : `− ${-n}`;
+        return buildQuestion({
+          unit: '3-1',
+          tag: '3-1 · 加減與實數積',
+          prompt: `已知 ${vec('a')} = (${ax}, ${ay})、${vec('b')} = (${bx}, ${by})，求 ${m}${vec('a')} ${nStr}${vec('b')} 為何？`,
+          answerHtml: fmtVecPair(rx, ry),
+          distractors: [
+            fmtVecPair(m * ax - n * bx, m * ay - n * by),
+            fmtVecPair(rx + 2, ry),
+            fmtVecPair(ax + bx, ay + by),
+            fmtVecPair(rx, ry - 2),
+            fmtVecPair(m * bx + n * ax, m * by + n * ay),
+          ],
+          steps: [
+            `先做實數積：${m}${vec('a')} = (${m * ax}, ${m * ay})，${Math.abs(n)}${vec('b')} = (${Math.abs(n) * bx}, ${Math.abs(n) * by})`,
+            `${mi('x')} 分量：${m * ax} ${n > 0 ? '+' : '−'} ${paren(Math.abs(n) * bx)} = ${rx}`,
+            `${mi('y')} 分量：${m * ay} ${n > 0 ? '+' : '−'} ${paren(Math.abs(n) * by)} = ${ry}`,
+            `故所求為 <strong>${fmtVecPair(rx, ry)}</strong>`,
+          ],
+          tip: `負號乘進去時，${mi('x')} 與 ${mi('y')} 兩個分量都要記得變號。`
+        });
+      },
+      // 4. Parallel vector unknown k
+      () => {
+        const ax = pick([1, 2, 3, -2, -3]);
+        const ay = pick([2, 3, 4, -1, -2, -4].filter(v => gcd(Math.abs(v), Math.abs(ax)) === 1 || Math.abs(v) !== Math.abs(ax)));
+        const scale = pick([2, 3, -2, -3]);
+        const bx = ax * scale, k = ay * scale;
+        return buildQuestion({
+          unit: '3-1',
+          tag: '3-1 · 向量平行',
+          prompt: `已知 ${vec('a')} = (${ax}, ${ay})、${vec('b')} = (${bx}, ${mi('k')})，若 ${vec('a')} ∥ ${vec('b')}，求 ${mi('k')} 的值為何？`,
+          answerHtml: `${k}`,
+          distractors: [
+            `${-k}`,
+            `${ay + (bx - ax)}`,
+            `${k + ay}`,
+            `${k - ay}`,
+            `${ax * scale}`,
+          ],
+          steps: [
+            `兩非零向量平行條件（交叉相乘相等）：${mi('x')}<sub>1</sub>${mi('y')}<sub>2</sub> − ${mi('x')}<sub>2</sub>${mi('y')}<sub>1</sub> = 0`,
+            `代入得：(${ax})·${mi('k')} − (${bx})·(${ay}) = 0 ⇒ ${ax}${mi('k')} = ${bx * ay}`,
+            `解得 ${mi('k')} = <strong>${k}</strong>（也可直接觀察 ${vec('b')} 是 ${vec('a')} 的 ${scale} 倍）`,
+          ],
+          tip: '看到整數倍關係（例如 x 分量乘以 ' + scale + '），y 分量同步乘以 ' + scale + ' 就能秒殺！'
+        });
+      },
+      // 5. Internal section point formula
+      () => {
+        const m = pick([1, 2, 3]);
+        const n = pick([1, 2, 3].filter(v => !(m === v && m !== 1)));
+        const denom = m + n;
+        const ax = randInt(-3, 3), ay = randInt(-3, 3);
+        const stepX = pick([-2, -1, 1, 2]), stepY = pick([-2, -1, 1, 2]);
+        const bx = ax + stepX * denom, by = ay + stepY * denom;
+        const px = (n * ax + m * bx) / denom;
+        const py = (n * ay + m * by) / denom;
+        const wrongX = (m * ax + n * bx) / denom;
+        const wrongY = (m * ay + n * by) / denom;
+        return buildQuestion({
+          unit: '3-1',
+          tag: '3-1 · 分點公式',
+          prompt: `已知 ${mi('A')}(${ax}, ${ay})、${mi('B')}(${bx}, ${by})，若點 ${mi('P')} 在線段 ${mi('AB')} 上且 ${mi('AP')} : ${mi('PB')} = ${m} : ${n}，求 ${mi('P')} 點坐標為何？`,
+          answerHtml: fmtVecPair(px, py),
+          distractors: [
+            fmtVecPair(wrongX, wrongY),
+            fmtVecPair(Math.round((ax + bx) / 2), Math.round((ay + by) / 2)),
+            fmtVecPair(px + 1, py - 1),
+            fmtVecPair(px - 1, py + 1),
+            fmtVecPair(px + stepX, py),
+          ],
+          steps: [
+            `內分點公式（交叉相乘）：${mi('P')} = ${frac(`${n}${mi('A')} + ${m}${mi('B')}`, `${m} + ${n}`)}`,
+            `${mi('x')} 坐標 = ${frac(`${n}×${paren(ax)} + ${m}×${paren(bx)}`, denom)} = ${frac(n * ax + m * bx, denom)} = ${px}`,
+            `${mi('y')} 坐標 = ${frac(`${n}×${paren(ay)} + ${m}×${paren(by)}`, denom)} = ${frac(n * ay + m * by, denom)} = ${py}`,
+            `故 ${mi('P')} 點坐標為 <strong>${fmtVecPair(px, py)}</strong>`,
+          ],
+          tip: '比例要交叉乘：靠 A 比較近（m 小）時，A 的權重反而要比較大！'
+        });
+      },
+      // 6. Parallelogram 4th vertex D
+      () => {
+        const ax = randInt(-3, 3), ay = randInt(-3, 3);
+        const bx = ax + randInt(1, 4), by = ay + pick([-3, -2, 1, 2, 3]);
+        const cx = bx + pick([-3, -2, 1, 2, 3]), cy = by + pick([1, 2, 3, 4]);
+        // A + C = B + D => D = A + C - B
+        const dx = ax + cx - bx, dy = ay + cy - by;
+        return buildQuestion({
+          unit: '3-1',
+          tag: '3-1 · 平行四邊形頂點',
+          prompt: `已知平行四邊形 ${mi('ABCD')} 中，三頂點為 ${mi('A')}(${ax}, ${ay})、${mi('B')}(${bx}, ${by})、${mi('C')}(${cx}, ${cy})，求第四頂點 ${mi('D')} 的坐標為何？`,
+          answerHtml: fmtVecPair(dx, dy),
+          distractors: [
+            fmtVecPair(ax + bx - cx, ay + by - cy),
+            fmtVecPair(bx + cx - ax, by + cy - ay),
+            fmtVecPair(-dx, -dy),
+            fmtVecPair(dx + 1, dy - 1),
+          ],
+          steps: [
+            `平行四邊形對邊向量相等：${vec('AB', true)} = ${vec('DC', true)}`,
+            `化簡得對角頂點和相等：${mi('A')} + ${mi('C')} = ${mi('B')} + ${mi('D')} ⇒ ${mi('D')} = ${mi('A')} + ${mi('C')} − ${mi('B')}`,
+            `代入坐標：${mi('D')} = (${ax} + ${paren(cx)} − ${paren(bx)}, ${ay} + ${paren(cy)} − ${paren(by)}) = <strong>${fmtVecPair(dx, dy)}</strong>`,
+          ],
+          tip: '記住頂點順序是 A-B-C-D 繞一圈，所以是「對角 A+C = 對角 B+D」。'
+        });
+      },
+      // 7. Length of a + b
+      () => {
+        const [tx, ty, len] = pick(PYTH_TRIPLES.slice(0, 6));
+        const ax = randInt(-3, 3), ay = randInt(-3, 3);
+        const bx = tx - ax, by = ty - ay;
+        return buildQuestion({
+          unit: '3-1',
+          tag: '3-1 · 和向量的長度',
+          prompt: `已知 ${vec('a')} = (${ax}, ${ay})、${vec('b')} = (${bx}, ${by})，求 |${vec('a')} + ${vec('b')}| 為何？`,
+          answerHtml: `${len}`,
+          distractors: [
+            `${len * len}`,
+            `${Math.abs(tx) + Math.abs(ty)}`,
+            `${len + 1}`,
+            `${Math.max(1, len - 1)}`,
+          ],
+          steps: [
+            `先相加得到合向量：${vec('a')} + ${vec('b')} = (${ax} + ${paren(bx)}, ${ay} + ${paren(by)}) = (${tx}, ${ty})`,
+            `再取長度：|${vec('a')} + ${vec('b')}| = ${sqrt(`${tx}<sup>2</sup> + ${ty}<sup>2</sup>`)} = ${sqrt(len * len)} = <strong>${len}</strong>`,
+          ],
+          tip: '注意！|a + b| 不等於 |a| + |b|，必須先把向量相加再去算長度。'
+        });
+      },
+      // 8. Position vector solving unknown point
+      () => {
+        const ax = randInt(-4, 4), ay = randInt(-4, 4);
+        const vx = randInt(-5, 5), vy = randInt(-5, 5);
+        const bx = ax + vx, by = ay + vy;
+        return buildQuestion({
+          unit: '3-1',
+          tag: '3-1 · 由向量求終點',
+          prompt: `已知點 ${mi('A')}(${ax}, ${ay}) 與向量 ${vec('AB', true)} = (${vx}, ${vy})，試求終點 ${mi('B')} 的坐標為何？`,
+          answerHtml: fmtVecPair(bx, by),
+          distractors: [
+            fmtVecPair(ax - vx, ay - vy),
+            fmtVecPair(vx - ax, vy - ay),
+            fmtVecPair(bx + 1, by),
+            fmtVecPair(bx, by - 1),
+          ],
+          steps: [
+            `由 ${vec('AB', true)} = ${mi('B')} − ${mi('A')} 移項得：${mi('B')} = ${mi('A')} + ${vec('AB', true)}`,
+            `代入坐標：${mi('B')} = (${ax} + ${paren(vx)}, ${ay} + ${paren(vy)}) = <strong>${fmtVecPair(bx, by)}</strong>`,
+          ],
+          tip: '可以把向量當作「位移」：從起點 A 出發，移動向量 AB 就會到達終點 B。'
+        });
+      },
+    ];
+
+    const GEN_3_2 = [
+      // 1. Dot product by coordinates
+      () => {
+        const ax = randInt(-5, 5), ay = randInt(-5, 5);
+        const bx = randInt(-5, 5), by = randInt(-5, 5);
+        const dot = ax * bx + ay * by;
+        return buildQuestion({
+          unit: '3-2',
+          tag: '3-2 · 內積坐標運算',
+          prompt: `已知 ${vec('a')} = (${ax}, ${ay})、${vec('b')} = (${bx}, ${by})，求兩向量的內積 ${vec('a')} · ${vec('b')} 為何？`,
+          answerHtml: `${dot}`,
+          distractors: [
+            `${ax * bx - ay * by}`,
+            `${ax * by - ay * bx}`,
+            `${ax * by + ay * bx}`,
+            `${-dot}`,
+            `${dot + 2}`,
+          ],
+          steps: [
+            `坐標內積公式：${vec('a')} · ${vec('b')} = ${mi('x')}<sub>1</sub>${mi('x')}<sub>2</sub> + ${mi('y')}<sub>1</sub>${mi('y')}<sub>2</sub>`,
+            `代入計算：(${ax})(${bx}) + (${ay})(${by}) = ${ax * bx} + ${paren(ay * by)} = <strong>${dot}</strong>`,
+          ],
+          tip: '向量內積算出來的結果是一個「純量（數字）」，不是坐標！'
+        });
+      },
+      // 2. Geometric dot product |a||b|cosθ
+      () => {
+        const lenA = randInt(2, 6), lenB = randInt(2, 6);
+        const angleCase = pick([
+          { deg: 60, cosStr: frac(1, 2), factor: 0.5 },
+          { deg: 120, cosStr: `−${frac(1, 2)}`, factor: -0.5 },
+          { deg: 90, cosStr: '0', factor: 0 },
+          { deg: 0, cosStr: '1', factor: 1 },
+          { deg: 180, cosStr: '−1', factor: -1 },
+        ]);
+        // ensure integer result for 1/2
+        const a = (angleCase.factor === 0.5 || angleCase.factor === -0.5) && (lenA * lenB) % 2 !== 0 ? lenA + 1 : lenA;
+        const val = a * lenB * angleCase.factor;
+        return buildQuestion({
+          unit: '3-2',
+          tag: '3-2 · 內積定義',
+          prompt: `已知 |${vec('a')}| = ${a}、|${vec('b')}| = ${lenB}，且兩向量夾角為 ${angleCase.deg}°，求 ${vec('a')} · ${vec('b')} 為何？`,
+          answerHtml: `${val}`,
+          distractors: [
+            `${-val}`,
+            `${a * lenB}`,
+            `${val === 0 ? a * lenB : Math.round(val / 2)}`,
+            `${val + a}`,
+          ],
+          steps: [
+            `內積定義公式：${vec('a')} · ${vec('b')} = |${vec('a')}||${vec('b')}| cos θ`,
+            `代入角度：cos ${angleCase.deg}° = ${angleCase.cosStr}`,
+            `計算：${a} × ${lenB} × (${angleCase.cosStr}) = <strong>${val}</strong>`,
+          ],
+          tip: '鈍角（90° < θ ≤ 180°）時 cos θ 為負，內積一定是負數；直角時內積為 0。'
+        });
+      },
+      // 3. Perpendicular condition find k
+      () => {
+        const ax = pick([1, 2, 3, -2, -3]);
+        const ay = pick([2, 3, 4, -2, -4]);
+        const mult = pick([1, 2, -1, -2]);
+        const bx = ay * mult;
+        // ax * bx + ay * k = 0 => k = -ax * mult
+        const k = -ax * mult;
+        return buildQuestion({
+          unit: '3-2',
+          tag: '3-2 · 向量垂直條件',
+          prompt: `已知 ${vec('a')} = (${ax}, ${ay})、${vec('b')} = (${bx}, ${mi('k')})，若 ${vec('a')} ⊥ ${vec('b')}，求 ${mi('k')} 的值為何？`,
+          answerHtml: `${k}`,
+          distractors: [
+            `${-k}`,
+            `${k + ax}`,
+            `${Math.round(bx * ay / ax)}`,
+            `${k - 2}`,
+          ],
+          steps: [
+            `兩非零向量垂直 ⇔ 內積為 0：${vec('a')} · ${vec('b')} = 0`,
+            `展開：(${ax})(${bx}) + (${ay})${mi('k')} = 0 ⇒ ${ax * bx} + (${ay})${mi('k')} = 0`,
+            `解得 ${mi('k')} = <strong>${k}</strong>`,
+          ],
+          tip: '別跟「平行」搞混：垂直是內積 x₁x₂ + y₁y₂ = 0，平行是交叉相乘 x₁y₂ − x₂y₁ = 0。'
+        });
+      },
+      // 4. Find angle between two vectors
+      () => {
+        const angleCases = [
+          { a: [1, 0], b: [1, 1], deg: 45, cos: frac(1, sqrt(2)), cosSim: frac(sqrt(2), 2) },
+          { a: [1, 0], b: [-1, 1], deg: 135, cos: `−${frac(1, sqrt(2))}`, cosSim: `−${frac(sqrt(2), 2)}` },
+          { a: [1, sqrt(3)], b: [2, 0], deg: 60, rawA: [1, '√3'], rawB: [2, 0], la: 2, lb: 2, dot: 2, cosSim: frac(1, 2) },
+          { a: [-1, '√3'], b: [2, 0], deg: 120, rawA: [-1, '√3'], rawB: [2, 0], la: 2, lb: 2, dot: -2, cosSim: `−${frac(1, 2)}` },
+          { a: [2, -1], b: [1, 2], deg: 90, rawA: [2, -1], rawB: [1, 2], la: sqrt(5), lb: sqrt(5), dot: 0, cosSim: '0' },
+          { a: [1, 2], b: [-2, 1], deg: 90, rawA: [1, 2], rawB: [-2, 1], la: sqrt(5), lb: sqrt(5), dot: 0, cosSim: '0' },
+          { a: [2, 4], b: [1, 2], deg: 0, rawA: [2, 4], rawB: [1, 2], la: simplifySqrt(20), lb: sqrt(5), dot: 10, cosSim: '1' },
+          { a: [2, 2], b: [-1, -1], deg: 180, rawA: [2, 2], rawB: [-1, -1], la: simplifySqrt(8), lb: sqrt(2), dot: -4, cosSim: '−1' },
+        ];
+        const chosen = pick(angleCases.slice(2));
+        const aStr = `(${chosen.rawA[0]}, ${chosen.rawA[1]})`;
+        const bStr = `(${chosen.rawB[0]}, ${chosen.rawB[1]})`;
+        return buildQuestion({
+          unit: '3-2',
+          tag: '3-2 · 求向量夾角',
+          prompt: `已知 ${vec('a')} = ${aStr}、${vec('b')} = ${bStr}，求兩向量的夾角 θ 為何？`,
+          answerHtml: `${chosen.deg}°`,
+          distractors: ['30°', '45°', '60°', '90°', '120°', '135°', '150°'].filter(d => d !== `${chosen.deg}°`),
+          steps: [
+            `先算內積：${vec('a')} · ${vec('b')} = ${chosen.dot}`,
+            `再算長度：|${vec('a')}| = ${chosen.la}，|${vec('b')}| = ${chosen.lb}`,
+            `代入夾角公式：cos θ = ${frac(`${vec('a')} · ${vec('b')}`, `|${vec('a')}||${vec('b')}|`)} = ${chosen.cosSim}`,
+            `因 0° ≤ θ ≤ 180°，故 θ = <strong>${chosen.deg}°</strong>`,
+          ],
+          tip: '向量夾角的範圍固定在 0° 到 180° 之間，看到負的 cos θ 就是鈍角！'
+        });
+      },
+      // 5. Find |a + b| or |a - b| using norm & dot product
+      () => {
+        const isAdd = pick([true, false]);
+        const la = randInt(2, 5), lb = randInt(2, 5);
+        const dot = pick([-2, -1, 1, 2, 3, 4].filter(d => Math.abs(d) < la * lb));
+        const sq = la * la + lb * lb + (isAdd ? 2 : -2) * dot;
+        const sym = isAdd ? '+' : '−';
+        return buildQuestion({
+          unit: '3-2',
+          tag: '3-2 · 內積求長度',
+          prompt: `已知 |${vec('a')}| = ${la}、|${vec('b')}| = ${lb}，且 ${vec('a')} · ${vec('b')} = ${dot}，求 |${vec('a')} ${sym} ${vec('b')}| 為何？`,
+          answerHtml: simplifySqrt(sq),
+          distractors: [
+            `${sq}`,
+            simplifySqrt(la * la + lb * lb + (isAdd ? -2 : 2) * dot),
+            simplifySqrt(la * la + lb * lb),
+            `${la + lb}`,
+          ],
+          steps: [
+            `先將所求平方：|${vec('a')} ${sym} ${vec('b')}|<sup>2</sup> = |${vec('a')}|<sup>2</sup> ${sym} 2(${vec('a')} · ${vec('b')}) + |${vec('b')}|<sup>2</sup>`,
+            `代入數值：${la * la} ${sym} 2(${dot}) + ${lb * lb} = ${sq}`,
+            `開根號得：|${vec('a')} ${sym} ${vec('b')}| = <strong>${simplifySqrt(sq)}</strong>`,
+          ],
+          tip: '看到 |a ± b| 又有內積條件時，第一反應就是「先平方展開再最後開根號」。'
+        });
+      },
+      // 6. Reverse: given |a|, |b|, |a+b|, find dot product
+      () => {
+        const la = randInt(2, 5), lb = randInt(2, 5);
+        const dot = pick([-4, -3, -2, -1, 1, 2, 3, 4, 5].filter(d => la * la + lb * lb + 2 * d > 0));
+        const sumSq = la * la + lb * lb + 2 * dot;
+        return buildQuestion({
+          unit: '3-2',
+          tag: '3-2 · 平方展開反求內積',
+          prompt: `已知 |${vec('a')}| = ${la}、|${vec('b')}| = ${lb}，且 |${vec('a')} + ${vec('b')}| = ${simplifySqrt(sumSq)}，求 ${vec('a')} · ${vec('b')} 為何？`,
+          answerHtml: `${dot}`,
+          distractors: [
+            `${dot * 2}`,
+            `${-dot}`,
+            `${sumSq - la * la - lb * lb}`,
+            `${dot + 2}`,
+          ],
+          steps: [
+            `兩邊同時平方：|${vec('a')} + ${vec('b')}|<sup>2</sup> = |${vec('a')}|<sup>2</sup> + 2(${vec('a')} · ${vec('b')}) + |${vec('b')}|<sup>2</sup>`,
+            `代入得：${sumSq} = ${la * la} + 2(${vec('a')} · ${vec('b')}) + ${lb * lb}`,
+            `移項化簡：2(${vec('a')} · ${vec('b')}) = ${2 * dot} ⇒ ${vec('a')} · ${vec('b')} = <strong>${dot}</strong>`,
+          ],
+          tip: '別忘了內積前面有一個係數 2，算出差額後還要除以 2！'
+        });
+      },
+      // 7. Triangle right angle at A
+      () => {
+        const ax = randInt(-2, 2), ay = randInt(-2, 2);
+        const abx = pick([1, 2, 3, -2]), aby = pick([2, 3, -1, -2]);
+        const acx = -aby * pick([1, -1]), acy = abx * (acx === -aby ? 1 : -1);
+        const bx = ax + abx, by = ay + aby;
+        const cx = ax + acx, cy = ay + acy;
+        return buildQuestion({
+          unit: '3-2',
+          tag: '3-2 · 直角三角形應用',
+          prompt: `已知平面上三點 ${mi('A')}(${ax}, ${ay})、${mi('B')}(${bx}, ${by})、${mi('C')}(${cx}, ${mi('k')})，若 ∠${mi('A')} = 90°，求 ${mi('k')} 的值為何？`,
+          answerHtml: `${cy}`,
+          distractors: [
+            `${-cy}`,
+            `${cy + 1}`,
+            `${cy - 2}`,
+            `${ay + acx}`,
+          ],
+          steps: [
+            `因為 ∠${mi('A')} = 90°，所以 ${vec('AB', true)} ⊥ ${vec('AC', true)}，即 ${vec('AB', true)} · ${vec('AC', true)} = 0`,
+            `先寫向量：${vec('AB', true)} = (${abx}, ${aby})，${vec('AC', true)} = (${acx}, ${mi('k')} − ${paren(ay)})`,
+            `內積為 0：(${abx})(${acx}) + (${aby})(${mi('k')} − ${paren(ay)}) = 0`,
+            `解得 ${mi('k')} − ${paren(ay)} = ${acy} ⇒ ${mi('k')} = <strong>${cy}</strong>`,
+          ],
+          tip: '哪個角是直角，就以那個頂點當作兩個向量的共同起點！'
+        });
+      },
+    ];
+
+    const GEN_3_3 = [
+      // 1. 2x2 determinant
+      () => {
+        const a = randInt(-6, 6), b = randInt(-6, 6), c = randInt(-6, 6), d = randInt(-6, 6);
+        const val = a * d - b * c;
+        return buildQuestion({
+          unit: '3-3',
+          tag: '3-3 · 二階行列式',
+          prompt: `計算二階行列式 ${det(a, b, c, d)} 的值為何？`,
+          answerHtml: `${val}`,
+          distractors: [
+            `${a * d + b * c}`,
+            `${b * c - a * d}`,
+            `${a * b - c * d}`,
+            `${val + 4}`,
+          ],
+          steps: [
+            `二階行列式公式：主對角線相乘「減去」副對角線相乘`,
+            `計算：(${a})(${d}) − (${b})(${c}) = ${a * d} − ${paren(b * c)} = <strong>${val}</strong>`,
+          ],
+          tip: '口訣「左上×右下 − 右上×左下」，負負得正要特別小心。'
+        });
+      },
+      // 2. Triangle area from two vectors
+      () => {
+        let ax = randInt(-5, 5), ay = randInt(-5, 5), bx = randInt(-5, 5), by = randInt(-5, 5);
+        while (Math.abs(ax * by - ay * bx) < 2 || (ax * by - ay * bx) % 2 !== 0) {
+          ax = randInt(-5, 5); ay = randInt(-5, 5); bx = randInt(-5, 5); by = randInt(-5, 5);
+        }
+        const raw = ax * by - ay * bx;
+        const area = Math.abs(raw) / 2;
+        return buildQuestion({
+          unit: '3-3',
+          tag: '3-3 · 行列式求三角形面積',
+          prompt: `已知兩向量 ${vec('a')} = (${ax}, ${ay})、${vec('b')} = (${bx}, ${by})，求由 ${vec('a')} 與 ${vec('b')} 所張開的三角形面積為何？`,
+          answerHtml: `${area}`,
+          distractors: [
+            `${Math.abs(raw)}`,
+            `${area + 2}`,
+            `${Math.max(1, area - 1)}`,
+            `${Math.abs(ax * bx + ay * by)}`,
+          ],
+          steps: [
+            `三角形面積公式：${mi('S')} = ${frac(1, 2)} | ${det(ax, ay, bx, by)} |`,
+            `先算行列式：(${ax})(${by}) − (${ay})(${bx}) = ${raw}`,
+            `取絕對值再除以 2：${frac(1, 2)} × |${raw}| = <strong>${area}</strong>`,
+          ],
+          tip: '平行四邊形面積直接取絕對值；「三角形」面積千萬別忘了乘以 ½！'
+        });
+      },
+      // 3. Parallelogram area from two vectors
+      () => {
+        let ax = randInt(-5, 5), ay = randInt(-5, 5), bx = randInt(-5, 5), by = randInt(-5, 5);
+        while (Math.abs(ax * by - ay * bx) < 3) {
+          ax = randInt(-5, 5); ay = randInt(-5, 5); bx = randInt(-5, 5); by = randInt(-5, 5);
+        }
+        const raw = ax * by - ay * bx;
+        const area = Math.abs(raw);
+        return buildQuestion({
+          unit: '3-3',
+          tag: '3-3 · 平行四邊形面積',
+          prompt: `求由 ${vec('a')} = (${ax}, ${ay}) 與 ${vec('b')} = (${bx}, ${by}) 所決定的平行四邊形面積為何？`,
+          answerHtml: `${area}`,
+          distractors: [
+            `${area / 2 === Math.floor(area / 2) ? area / 2 : area + 3}`,
+            `${area + 4}`,
+            `${Math.abs(ax * bx + ay * by) || area + 2}`,
+            `${Math.max(1, area - 2)}`,
+          ],
+          steps: [
+            `平行四邊形面積公式：${mi('S')} = | ${det(ax, ay, bx, by)} |`,
+            `計算行列式：(${ax})(${by}) − (${ay})(${bx}) = ${raw}`,
+            `取絕對值：|${raw}| = <strong>${area}</strong>`,
+          ],
+          tip: '面積一定是非負數，若行列式算出負數，記得要加上絕對值！'
+        });
+      },
+      // 4. Orthogonal projection vector (clean integer/fraction!)
+      () => {
+        const baseVecs = [[1, 1], [1, -1], [2, 1], [1, 2], [2, 0], [0, 3], [3, 1], [1, 3]];
+        const [bx, by] = pick(baseVecs);
+        const bb = bx * bx + by * by;
+        const k = pick([1, 2, -1, -2]);
+        // Build a such that a·b = k * bb
+        // Pick px perpendicular to b: (-by, bx)
+        const t = pick([-1, 1, 2]);
+        // Only keep small integer a
+        let ax = k * bx, ay = k * by;
+        if (Math.abs(ax - by * t) <= 6 && Math.abs(ay + bx * t) <= 6) {
+          ax = k * bx - by * t;
+          ay = k * by + bx * t;
+        }
+        const dot = ax * bx + ay * by;
+        const px = k * bx, py = k * by;
+        return buildQuestion({
+          unit: '3-3',
+          tag: '3-3 · 正射影向量',
+          prompt: `已知 ${vec('a')} = (${ax}, ${ay})、${vec('b')} = (${bx}, ${by})，求 ${vec('a')} 在 ${vec('b')} 上的正射影向量為何？`,
+          answerHtml: fmtVecPair(px, py),
+          distractors: [
+            fmtVecPair(-px, -py),
+            fmtVecPair(k * ax, k * ay),
+            fmtVecPair(px + bx, py + by),
+            fmtVecPair(bx, by),
+          ],
+          steps: [
+            `正射影公式：${frac(`${vec('a')} · ${vec('b')}`, `|${vec('b')}|<sup>2</sup>`)} ${vec('b')}`,
+            `計算：${vec('a')} · ${vec('b')} = (${ax})(${bx}) + (${ay})(${by}) = ${dot}，|${vec('b')}|<sup>2</sup> = ${bx}<sup>2</sup> + ${by}<sup>2</sup> = ${bb}`,
+            `代入得：${frac(dot, bb)} (${bx}, ${by}) = ${k} (${bx}, ${by}) = <strong>${fmtVecPair(px, py)}</strong>`,
+          ],
+          tip: '「在誰身上」，分母就是誰的長度平方 |b|²，後面乘的向量也是誰 (b)！'
+        });
+      },
+      // 5. Orthogonal projection length
+      () => {
+        const [bx, by, blen] = pick(PYTH_TRIPLES.slice(0, 6));
+        const ax = randInt(-5, 5), ay = randInt(-5, 5);
+        const dot = ax * bx + ay * by;
+        const ans = fmtFrac(Math.abs(dot), blen);
+        return buildQuestion({
+          unit: '3-3',
+          tag: '3-3 · 正射影長',
+          prompt: `已知 ${vec('a')} = (${ax}, ${ay})、${vec('b')} = (${bx}, ${by})，求 ${vec('a')} 在 ${vec('b')} 上的正射影長為何？`,
+          answerHtml: ans,
+          distractors: [
+            fmtFrac(Math.abs(dot), blen * blen),
+            `${Math.abs(dot)}`,
+            fmtFrac(Math.abs(dot) + blen, blen),
+            dot < 0 ? `−${ans}` : `${Math.abs(dot) + 1}`,
+          ],
+          steps: [
+            `正射影長公式：${frac(`|${vec('a')} · ${vec('b')}|`, `|${vec('b')}|`)}`,
+            `計算內積：${vec('a')} · ${vec('b')} = (${ax})(${bx}) + (${ay})(${by}) = ${dot}`,
+            `計算分母長度：|${vec('b')}| = ${sqrt(`${bx}<sup>2</sup> + ${by}<sup>2</sup>`)} = ${blen}`,
+            `代入得正射影長 = ${frac(`|${dot}|`, blen)} = <strong>${ans}</strong>`,
+          ],
+          tip: '正射影「長」一定是大於或等於 0 的數，別忘了分子要加絕對值，分母是 |b|（沒有平方）。'
+        });
+      },
+      // 6. Cauchy-Schwarz max value
+      () => {
+        const [a, b, c] = pick([[3, 4, 5], [4, 3, 5], [5, 12, 13], [6, 8, 10]]);
+        const r = pick([2, 3, 4, 5]);
+        const r2 = r * r;
+        const maxVal = c * r;
+        return buildQuestion({
+          unit: '3-3',
+          tag: '3-3 · 柯西不等式（最大值）',
+          prompt: `設實數 ${mi('x')}, ${mi('y')} 滿足 ${mi('x')}<sup>2</sup> + ${mi('y')}<sup>2</sup> = ${r2}，求 ${a}${mi('x')} + ${b}${mi('y')} 的最大值為何？`,
+          answerHtml: `${maxVal}`,
+          distractors: [
+            `${maxVal * maxVal}`,
+            `${c * r2}`,
+            `${(a + b) * r}`,
+            `${maxVal + r}`,
+          ],
+          steps: [
+            `柯西不等式：(${mi('a')}<sup>2</sup> + ${mi('b')}<sup>2</sup>)(${mi('x')}<sup>2</sup> + ${mi('y')}<sup>2</sup>) ≥ (${mi('ax')} + ${mi('by')})<sup>2</sup>`,
+            `代入係數：(${a}<sup>2</sup> + ${b}<sup>2</sup>)(${mi('x')}<sup>2</sup> + ${mi('y')}<sup>2</sup>) ≥ (${a}${mi('x')} + ${b}${mi('y')})<sup>2</sup>`,
+            `計算左式：(${c * c}) × (${r2}) = ${maxVal * maxVal} ≥ (${a}${mi('x')} + ${b}${mi('y')})<sup>2</sup>`,
+            `開根號得 −${maxVal} ≤ ${a}${mi('x')} + ${b}${mi('y')} ≤ ${maxVal}，故最大值為 <strong>${maxVal}</strong>`,
+          ],
+          tip: '平方和寫在左邊兩個括號裡，一次式寫在右邊平方裡面，最後記得開根號！'
+        });
+      },
+      // 7. Cauchy-Schwarz min value
+      () => {
+        const [a, b, c] = pick([[1, 2, 5], [2, 1, 5], [1, 3, 10], [3, 1, 10], [2, 3, 13], [3, 4, 25]]);
+        const m = pick([1, 2, 3]);
+        const target = c * m;
+        const minVal = (target * target) / c;
+        return buildQuestion({
+          unit: '3-3',
+          tag: '3-3 · 柯西不等式（最小值）',
+          prompt: `設實數 ${mi('x')}, ${mi('y')} 滿足 ${a}${mi('x')} + ${b}${mi('y')} = ${target}，求 ${mi('x')}<sup>2</sup> + ${mi('y')}<sup>2</sup> 的最小值為何？`,
+          answerHtml: `${minVal}`,
+          distractors: [
+            `${Math.sqrt(minVal) === Math.floor(Math.sqrt(minVal)) ? Math.sqrt(minVal) : minVal + c}`,
+            `${minVal + a * b}`,
+            `${minVal * 2}`,
+            `${Math.max(1, minVal - m)}`,
+          ],
+          steps: [
+            `柯西不等式：(${mi('x')}<sup>2</sup> + ${mi('y')}<sup>2</sup>)(${a}<sup>2</sup> + ${b}<sup>2</sup>) ≥ (${a}${mi('x')} + ${b}${mi('y')})<sup>2</sup>`,
+            `代入已知：(${mi('x')}<sup>2</sup> + ${mi('y')}<sup>2</sup>) × ${c} ≥ ${target}<sup>2</sup> = ${target * target}`,
+            `兩邊同除以 ${c}：${mi('x')}<sup>2</sup> + ${mi('y')}<sup>2</sup> ≥ ${frac(target * target, c)} = ${minVal}`,
+            `故最小值為 <strong>${minVal}</strong>`,
+          ],
+          tip: '求平方和的最小值時，這次「不用」開根號，直接除以係數平方和即可。'
+        });
+      },
+    ];
+
+    function pickFromPool(pool, count) {
+      const shuffled = shuffle(pool);
+      const out = [];
+      for (let i = 0; i < count; i++) {
+        out.push(shuffled[i % shuffled.length]());
+      }
+      return out;
+    }
+
+    function generateTenQuestions(unit) {
+      if (unit === '3-1') return pickFromPool(GEN_3_1, 10);
+      if (unit === '3-2') return pickFromPool(GEN_3_2, 10);
+      if (unit === '3-3') return pickFromPool(GEN_3_3, 10);
+      // Mixed: balanced 4 + 3 + 3
+      return shuffle([
+        ...pickFromPool(GEN_3_1, 4),
+        ...pickFromPool(GEN_3_2, 3),
+        ...pickFromPool(GEN_3_3, 3),
+      ]);
+    }
+
+    // =========================================================================
+    // Application State
+    // =========================================================================
+    let currentUnit = '3-1';
+    let questions = [];
+    let answers = {};     // { qIndex: optionIndex }
+    let submitted = false;
+    let filterMode = 'all'; // 'all' | 'wrong'
+    let activeSheet = 0;  // 0..9 when questions exist, or -1 for free draft
+
+    // Whiteboard state per sheet id: { strokes: [], redo: [] }
+    let sheets = {};
+    let gridMode = 'grid'; // 'blank' | 'grid' | 'axes'
+    let tool = 'pen';      // 'pen' | 'highlighter' | 'eraser'
+    let penColor = 'ink';
+    let penSize = 3.5;
+
+    function getSheet(id) {
+      if (!sheets[id]) sheets[id] = { strokes: [], redo: [] };
+      return sheets[id];
+    }
+
+    // =========================================================================
+    // DOM References
+    // =========================================================================
+    const workspaceEl = document.getElementById('workspace');
+    const unitTabsEl = document.getElementById('unit-tabs');
+    const btnGenerate = document.getElementById('btn-generate');
+    const btnGenerateEmpty = document.getElementById('btn-generate-empty');
+    const btnNewSet = document.getElementById('btn-new-set');
+    const btnSubmit = document.getElementById('btn-submit');
+    const emptyStateEl = document.getElementById('empty-state');
+    const questionsListEl = document.getElementById('questions-list');
+    const statusStripEl = document.getElementById('status-strip');
+    const statusMetaEl = document.getElementById('status-meta');
+    const filterPillsEl = document.getElementById('filter-pills');
+    const submitBarEl = document.getElementById('submit-bar');
+    const submitInfoEl = document.getElementById('submit-info');
+    const sheetTabsEl = document.getElementById('board-sheet-tabs');
+    const boardSheetLabelEl = document.getElementById('board-sheet-label');
+    const boardPromptPeekEl = document.getElementById('board-prompt-peek');
+    const strokeCountEl = document.getElementById('stroke-count');
+
+    // =========================================================================
+    // Quiz Rendering & Actions
+    // =========================================================================
+    const UNIT_NAMES = {
+      '3-1': '3-1 向量及其基本運算',
+      '3-2': '3-2 向量的內積',
+      '3-3': '3-3 內積的應用',
+      'mix': '第三章 平面向量 綜合測驗',
+    };
+
+    function startNewQuiz() {
+      questions = generateTenQuestions(currentUnit);
+      answers = {};
+      submitted = false;
+      filterMode = 'all';
+      sheets = {};
+      activeSheet = 0;
+
+      emptyStateEl.classList.add('hidden');
+      statusStripEl.classList.remove('hidden');
+      submitBarEl.classList.remove('hidden');
+      filterPillsEl.classList.add('hidden');
+      sheetTabsEl.classList.remove('hidden');
+      boardPromptPeekEl.classList.remove('hidden');
+
+      btnSubmit.classList.remove('hidden');
+      renderSheetTabs();
+      renderQuiz();
+      renderBoardAll();
+      updateMobileView('quiz');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderQuiz() {
+      const answeredCount = Object.keys(answers).length;
+      if (!submitted) {
+        statusMetaEl.innerHTML = `
+          <strong>${UNIT_NAMES[currentUnit]}</strong>
+          <span style="color:var(--muted);">已作答 ${answeredCount} / ${questions.length} 題</span>
+          <div class="progress-track"><div class="progress-fill" style="width:${(answeredCount / questions.length) * 100}%"></div></div>
+        `;
+        submitInfoEl.innerHTML = `已作答 <strong>${answeredCount} / ${questions.length}</strong> 題${answeredCount < questions.length ? ' · 空白題送出會計為未答' : ' · 可以送出了！'}`;
+      } else {
+        const correctCount = questions.reduce((acc, q, idx) => acc + (answers[idx] === q.correctIndex ? 1 : 0), 0);
+        const score = correctCount * 10;
+        const scoreCls = score >= 80 ? 'great' : score < 60 ? 'low' : '';
+        statusMetaEl.innerHTML = `
+          <span class="score-num ${scoreCls}">${score} 分</span>
+          <span>答對 <strong>${correctCount}</strong> / ${questions.length} 題</span>
+          <span style="color:var(--muted);">${UNIT_NAMES[currentUnit]}</span>
+        `;
+        submitInfoEl.innerHTML = `批改完成！得分 <strong>${score} 分</strong>（答對 ${correctCount} 題），詳解已展開。`;
+      }
+
+      const keys = ['A', 'B', 'C', 'D'];
+      const html = questions.map((q, idx) => {
+        const userChoice = answers[idx];
+        const isCorrect = submitted && userChoice === q.correctIndex;
+        const isWrong = submitted && userChoice !== q.correctIndex;
+
+        if (submitted && filterMode === 'wrong' && isCorrect) return '';
+
+        const cardCls = ['q-card'];
+        if (activeSheet === idx) cardCls.push('focused');
+        if (isCorrect) cardCls.push('correct');
+        if (isWrong) cardCls.push('wrong');
+
+        let badgeHtml = '';
+        if (submitted) {
+          if (isCorrect) {
+            badgeHtml = `<span class="q-result-badge ok">✓ 答對</span>`;
+          } else if (userChoice === undefined) {
+            badgeHtml = `<span class="q-result-badge bad">未作答</span>`;
+          } else {
+            badgeHtml = `<span class="q-result-badge bad">✗ 答錯</span>`;
+          }
+        }
+
+        const optsHtml = q.options.map((opt, oIdx) => {
+          const cls = ['opt-btn'];
+          if (!submitted && userChoice === oIdx) cls.push('selected');
+          if (submitted) {
+            if (oIdx === q.correctIndex) cls.push('is-correct');
+            else if (userChoice === oIdx && oIdx !== q.correctIndex) cls.push('is-wrong');
+          }
+          return `
+            <button type="button" class="${cls.join(' ')}" data-q="${idx}" data-opt="${oIdx}" ${submitted ? 'disabled' : ''}>
+              <span class="opt-key">${keys[oIdx]}</span>
+              <span>${opt}</span>
+            </button>
+          `;
+        }).join('');
+
+        const solHtml = submitted ? `
+          <div class="solution-box">
+            <div class="solution-head">
+              <span>詳解｜正確答案：(${keys[q.correctIndex]}) ${q.answerHtml}</span>
+            </div>
+            <ol class="solution-steps">
+              ${q.steps.map(s => `<li>${s}</li>`).join('')}
+            </ol>
+            <div class="solution-tip">💡 提醒：${q.tip}</div>
+          </div>
+        ` : '';
+
+        return `
+          <article class="${cardCls.join(' ')}" id="q-card-${idx}">
+            <div class="q-head">
+              <div class="q-title-group">
+                <span class="q-num">第 ${idx + 1} 題</span>
+                <span class="q-tag">${q.tag}</span>
+                ${badgeHtml}
+              </div>
+              <button type="button" class="btn-sketch" data-focus-q="${idx}">✎ 此題計算</button>
+            </div>
+            <p class="q-prompt">${q.prompt}</p>
+            <div class="options-grid">${optsHtml}</div>
+            ${solHtml}
+          </article>
+        `;
+      }).join('');
+
+      questionsListEl.innerHTML = html || `
+        <div class="empty-state" style="padding:32px 18px;">
+          <h2>全部答對了，沒有錯題！</h2>
+          <p>按上方「全部題目」可回看所有詳解，或直接出 10 題新題目挑戰。</p>
+        </div>
+      `;
+
+      updateBoardHeaderPeek();
+    }
+
+    function selectSheet(idx, switchMobileToBoard = false) {
+      activeSheet = idx;
+      // Update card highlight without full rerender flicker
+      document.querySelectorAll('.q-card').forEach(el => {
+        el.classList.toggle('focused', el.id === `q-card-${idx}`);
+      });
+      renderSheetTabs();
+      updateBoardHeaderPeek();
+      renderInk();
+      updateUndoRedoButtons();
+      if (switchMobileToBoard && window.innerWidth <= 960) {
+        updateMobileView('board');
+      }
+    }
+
+    function renderSheetTabs() {
+      if (questions.length === 0) {
+        sheetTabsEl.classList.add('hidden');
+        return;
+      }
+      sheetTabsEl.innerHTML = questions.map((_, idx) => {
+        const hasInk = (sheets[idx]?.strokes?.length || 0) > 0;
+        const cls = ['sheet-tab'];
+        if (activeSheet === idx) cls.push('active');
+        if (hasInk) cls.push('has-ink');
+        return `<button type="button" class="${cls.join(' ')}" data-sheet="${idx}">Q${idx + 1}</button>`;
+      }).join('');
+    }
+
+    function updateBoardHeaderPeek() {
+      if (questions.length === 0 || activeSheet < 0) {
+        boardSheetLabelEl.textContent = '自由草稿';
+        boardPromptPeekEl.classList.add('hidden');
+        return;
+      }
+      boardSheetLabelEl.textContent = `第 ${activeSheet + 1} 題計算紙`;
+      boardPromptPeekEl.classList.remove('hidden');
+      boardPromptPeekEl.innerHTML = `<strong>Q${activeSheet + 1}：</strong>${questions[activeSheet].prompt}`;
+    }
+
+    function submitQuiz() {
+      if (questions.length === 0) return;
+      submitted = true;
+      filterMode = 'all';
+      filterPillsEl.classList.remove('hidden');
+      filterPillsEl.querySelectorAll('.pill-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.filter === 'all');
+      });
+      btnSubmit.classList.add('hidden');
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Event Delegation for Quiz Panel
+    questionsListEl.addEventListener('click', (e) => {
+      const optBtn = e.target.closest('.opt-btn');
+      if (optBtn && !submitted) {
+        const qIdx = Number(optBtn.dataset.q);
+        const oIdx = Number(optBtn.dataset.opt);
+        answers[qIdx] = oIdx;
+        activeSheet = qIdx;
+        renderQuiz();
+        renderSheetTabs();
+        renderInk();
+        updateUndoRedoButtons();
+        return;
+      }
+      const focusBtn = e.target.closest('.btn-sketch');
+      if (focusBtn) {
+        const qIdx = Number(focusBtn.dataset.focusQ);
+        selectSheet(qIdx, true);
+      }
+    });
+
+    unitTabsEl.addEventListener('click', (e) => {
+      const tab = e.target.closest('.unit-tab');
+      if (!tab) return;
+      currentUnit = tab.dataset.unit;
+      unitTabsEl.querySelectorAll('.unit-tab').forEach(t => t.classList.toggle('active', t === tab));
+      // If a quiz is already active, highlight generate button cleanly without wiping accidental work
+      if (questions.length > 0 && !submitted) {
+        submitInfoEl.innerHTML = `已切換至 <strong>${UNIT_NAMES[currentUnit]}</strong>，按右上角「出題（10 題）」即可產生新題目。`;
+      }
+    });
+
+    filterPillsEl.addEventListener('click', (e) => {
+      const pill = e.target.closest('.pill-btn');
+      if (!pill) return;
+      filterMode = pill.dataset.filter;
+      filterPillsEl.querySelectorAll('.pill-btn').forEach(p => p.classList.toggle('active', p === pill));
+      renderQuiz();
+    });
+
+    sheetTabsEl.addEventListener('click', (e) => {
+      const tab = e.target.closest('.sheet-tab');
+      if (!tab) return;
+      selectSheet(Number(tab.dataset.sheet), false);
+    });
+
+    btnGenerate.addEventListener('click', startNewQuiz);
+    btnGenerateEmpty.addEventListener('click', startNewQuiz);
+    btnNewSet.addEventListener('click', startNewQuiz);
+    btnSubmit.addEventListener('click', submitQuiz);
+
+    // Mobile view toggle
+    const mTabQuiz = document.getElementById('m-tab-quiz');
+    const mTabBoard = document.getElementById('m-tab-board');
+    function updateMobileView(view) {
+      workspaceEl.dataset.mobileView = view;
+      mTabQuiz.classList.toggle('active', view === 'quiz');
+      mTabBoard.classList.toggle('active', view === 'board');
+      if (view === 'board') {
+        requestAnimationFrame(resizeCanvases);
+      }
+    }
+    mTabQuiz.addEventListener('click', () => updateMobileView('quiz'));
+    mTabBoard.addEventListener('click', () => updateMobileView('board'));
+
+    // =========================================================================
+    // Drawing Whiteboard (Dual-Layer Canvas: Paper/Grid + User Ink)
+    // =========================================================================
+    const boardWrap = document.getElementById('board-wrap');
+    const bgCanvas = document.getElementById('bg-canvas');
+    const inkCanvas = document.getElementById('ink-canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    const inkCtx = inkCanvas.getContext('2d');
+    const btnUndo = document.getElementById('btn-undo');
+    const btnRedo = document.getElementById('btn-redo');
+    const btnClear = document.getElementById('btn-clear');
+    const btnEraser = document.getElementById('btn-eraser');
+    const btnHighlighter = document.getElementById('btn-highlighter');
+    const swatchInkSpan = document.getElementById('swatch-ink');
+
+    let boardW = 460;
+    let boardH = 460;
+    let drawing = false;
+    let activeStroke = null;
+
+    function isDarkMode() {
+      if (document.documentElement.classList.contains('dark')) return true;
+      if (document.documentElement.classList.contains('light')) return false;
+      return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+
+    function getThemeBoardColors() {
+      const dark = isDarkMode();
+      return {
+        bg: getComputedStyle(document.documentElement).getPropertyValue('--board-bg').trim() || (dark ? '#15181e' : '#fffdf8'),
+        grid: getComputedStyle(document.documentElement).getPropertyValue('--board-grid').trim() || (dark ? 'rgba(148,163,184,0.14)' : 'rgba(37,99,235,0.12)'),
+        axis: getComputedStyle(document.documentElement).getPropertyValue('--board-axis').trim() || (dark ? 'rgba(226,232,240,0.45)' : 'rgba(23,25,28,0.42)'),
+        defaultInk: dark ? '#f1f5f9' : '#1e293b',
+      };
+    }
+
+    function resolveStrokeColor(colorKey) {
+      if (colorKey === 'ink') return getThemeBoardColors().defaultInk;
+      return colorKey;
+    }
+
+    function resizeCanvases() {
+      const rect = boardWrap.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      boardW = Math.round(rect.width);
+      boardH = Math.round(rect.height);
+      const dpr = window.devicePixelRatio || 1;
+      [bgCanvas, inkCanvas].forEach((cv) => {
+        cv.width = Math.round(boardW * dpr);
+        cv.height = Math.round(boardH * dpr);
+      });
+      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      inkCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderBoardAll();
+    }
+
+    function renderPaper() {
+      const c = getThemeBoardColors();
+      swatchInkSpan.style.background = c.defaultInk;
+
+      bgCtx.clearRect(0, 0, boardW, boardH);
+      bgCtx.fillStyle = c.bg;
+      bgCtx.fillRect(0, 0, boardW, boardH);
+
+      if (gridMode === 'blank') return;
+
+      const step = 28;
+      bgCtx.save();
+      bgCtx.strokeStyle = c.grid;
+      bgCtx.lineWidth = 1;
+
+      const ox = Math.round(boardW / 2) + 0.5;
+      const oy = Math.round(boardH / 2) + 0.5;
+
+      for (let x = ox % step; x < boardW; x += step) {
+        bgCtx.beginPath();
+        bgCtx.moveTo(x, 0);
+        bgCtx.lineTo(x, boardH);
+        bgCtx.stroke();
+      }
+      for (let y = oy % step; y < boardH; y += step) {
+        bgCtx.beginPath();
+        bgCtx.moveTo(0, y);
+        bgCtx.lineTo(boardW, y);
+        bgCtx.stroke();
+      }
+
+      if (gridMode === 'axes') {
+        bgCtx.strokeStyle = c.axis;
+        bgCtx.lineWidth = 1.5;
+        bgCtx.beginPath();
+        bgCtx.moveTo(14, oy);
+        bgCtx.lineTo(boardW - 14, oy);
+        bgCtx.moveTo(ox, 14);
+        bgCtx.lineTo(ox, boardH - 14);
+        bgCtx.stroke();
+
+        // Arrow heads
+        bgCtx.fillStyle = c.axis;
+        bgCtx.beginPath();
+        bgCtx.moveTo(boardW - 10, oy);
+        bgCtx.lineTo(boardW - 18, oy - 4);
+        bgCtx.lineTo(boardW - 18, oy + 4);
+        bgCtx.closePath();
+        bgCtx.fill();
+        bgCtx.beginPath();
+        bgCtx.moveTo(ox, 10);
+        bgCtx.lineTo(ox - 4, 18);
+        bgCtx.lineTo(ox + 4, 18);
+        bgCtx.closePath();
+        bgCtx.fill();
+
+        bgCtx.font = '12px ui-sans-serif, system-ui, sans-serif';
+        bgCtx.fillText('x', boardW - 14, oy - 8);
+        bgCtx.fillText('y', ox + 8, 18);
+        bgCtx.fillText('O', ox - 14, oy + 14);
+      }
+      bgCtx.restore();
+    }
+
+    function drawStrokeOnCtx(ctx, s) {
+      if (!s.pts || s.pts.length === 0) return;
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (s.tool === 'eraser') {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.strokeStyle = 'rgba(0,0,0,1)';
+        ctx.lineWidth = s.size * 5;
+      } else if (s.tool === 'highlighter') {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 0.28;
+        ctx.strokeStyle = resolveStrokeColor(s.color);
+        ctx.lineWidth = s.size * 4;
+      } else {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = resolveStrokeColor(s.color);
+        ctx.lineWidth = s.size;
+      }
+
+      if (s.pts.length === 1) {
+        const p = s.pts[0];
+        ctx.fillStyle = s.tool === 'eraser' ? 'rgba(0,0,0,1)' : resolveStrokeColor(s.color);
+        ctx.beginPath();
+        ctx.arc(p.x * boardW, p.y * boardH, (ctx.lineWidth || 2) / 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(s.pts[0].x * boardW, s.pts[0].y * boardH);
+        for (let i = 1; i < s.pts.length - 1; i++) {
+          const mx = ((s.pts[i].x + s.pts[i + 1].x) / 2) * boardW;
+          const my = ((s.pts[i].y + s.pts[i + 1].y) / 2) * boardH;
+          ctx.quadraticCurveTo(s.pts[i].x * boardW, s.pts[i].y * boardH, mx, my);
+        }
+        const last = s.pts[s.pts.length - 1];
+        ctx.lineTo(last.x * boardW, last.y * boardH);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function renderInk() {
+      inkCtx.clearRect(0, 0, boardW, boardH);
+      const sheet = getSheet(activeSheet);
+      for (const s of sheet.strokes) {
+        drawStrokeOnCtx(inkCtx, s);
+      }
+      if (activeStroke) {
+        drawStrokeOnCtx(inkCtx, activeStroke);
+      }
+      strokeCountEl.textContent = `${sheet.strokes.length} 筆`;
+    }
+
+    function renderBoardAll() {
+      renderPaper();
+      renderInk();
+      updateUndoRedoButtons();
+    }
+
+    function updateUndoRedoButtons() {
+      const sheet = getSheet(activeSheet);
+      btnUndo.disabled = sheet.strokes.length === 0;
+      btnRedo.disabled = sheet.redo.length === 0;
+    }
+
+    function getNormPt(e) {
+      const rect = inkCanvas.getBoundingClientRect();
+      return {
+        x: Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
+        y: Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height)),
+      };
+    }
+
+    inkCanvas.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      drawing = true;
+      inkCanvas.setPointerCapture(e.pointerId);
+      activeStroke = {
+        tool,
+        color: penColor,
+        size: penSize,
+        pts: [getNormPt(e)],
+      };
+      renderInk();
+    });
+
+    inkCanvas.addEventListener('pointermove', (e) => {
+      if (!drawing || !activeStroke) return;
+      activeStroke.pts.push(getNormPt(e));
+      renderInk();
+    });
+
+    function finishStroke() {
+      if (!drawing || !activeStroke) return;
+      const sheet = getSheet(activeSheet);
+      sheet.strokes.push(activeStroke);
+      sheet.redo = [];
+      activeStroke = null;
+      drawing = false;
+      renderInk();
+      updateUndoRedoButtons();
+      renderSheetTabs();
+    }
+
+    inkCanvas.addEventListener('pointerup', finishStroke);
+    inkCanvas.addEventListener('pointercancel', finishStroke);
+
+    // Toolbar controls
+    document.querySelectorAll('.swatch').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        penColor = btn.dataset.color;
+        tool = 'pen';
+        document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('active', s === btn));
+        btnEraser.classList.remove('active');
+        btnHighlighter.classList.remove('active');
+      });
+    });
+
+    btnHighlighter.addEventListener('click', () => {
+      tool = 'highlighter';
+      if (penColor === 'ink') penColor = '#2563eb';
+      btnHighlighter.classList.add('active');
+      btnEraser.classList.remove('active');
+    });
+
+    btnEraser.addEventListener('click', () => {
+      tool = 'eraser';
+      btnEraser.classList.add('active');
+      btnHighlighter.classList.remove('active');
+      document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+    });
+
+    document.querySelectorAll('.size-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        penSize = Number(btn.dataset.size);
+        document.querySelectorAll('.size-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    document.querySelectorAll('[data-grid]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        gridMode = btn.dataset.grid;
+        document.querySelectorAll('[data-grid]').forEach(b => b.classList.toggle('active', b === btn));
+        renderPaper();
+      });
+    });
+
+    btnUndo.addEventListener('click', () => {
+      const sheet = getSheet(activeSheet);
+      if (sheet.strokes.length === 0) return;
+      sheet.redo.push(sheet.strokes.pop());
+      renderInk();
+      updateUndoRedoButtons();
+      renderSheetTabs();
+    });
+
+    btnRedo.addEventListener('click', () => {
+      const sheet = getSheet(activeSheet);
+      if (sheet.redo.length === 0) return;
+      sheet.strokes.push(sheet.redo.pop());
+      renderInk();
+      updateUndoRedoButtons();
+      renderSheetTabs();
+    });
+
+    btnClear.addEventListener('click', () => {
+      const sheet = getSheet(activeSheet);
+      if (sheet.strokes.length === 0) return;
+      sheet.strokes = [];
+      sheet.redo = [];
+      renderInk();
+      updateUndoRedoButtons();
+      renderSheetTabs();
+    });
+
+    // Keyboard shortcut Ctrl/Cmd + Z for Undo
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+        const sheet = getSheet(activeSheet);
+        if (e.shiftKey) {
+          if (sheet.redo.length > 0) {
+            sheet.strokes.push(sheet.redo.pop());
+            renderInk();
+            updateUndoRedoButtons();
+            renderSheetTabs();
+          }
+        } else {
+          if (sheet.strokes.length > 0) {
+            sheet.redo.push(sheet.strokes.pop());
+            renderInk();
+            updateUndoRedoButtons();
+            renderSheetTabs();
+          }
+        }
+      }
+    });
+
+    window.addEventListener('resize', resizeCanvases);
+    window.addEventListener('themechange', renderBoardAll);
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderBoardAll);
+    }
+
+    // Init
+    resizeCanvases();
+  </script>
+</body>
+</html>
